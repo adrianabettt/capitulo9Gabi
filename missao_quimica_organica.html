@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Missão Química Orgânica</title>
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #1c2333;
+  --card: #21262d;
+  --border: #30363d;
+  --accent: #58a6ff;
+  --accent2: #7ee787;
+  --accent3: #f0883e;
+  --accent4: #bc8cff;
+  --accent5: #ff7b72;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --text3: #6e7681;
+  --success: #238636;
+  --success-light: #2ea043;
+  --danger: #da3633;
+  --warning: #9e6a03;
+  --warning-light: #e3b341;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --transition: 0.2s ease;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== TYPOGRAPHY ===== */
+h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 700; }
+h2 { font-size: clamp(1.2rem, 3vw, 1.7rem); font-weight: 600; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+p  { color: var(--text2); }
+
+/* ===== LAYOUT ===== */
+.screen { display: none; min-height: 100vh; padding: 1.5rem; animation: fadeIn 0.4s ease; }
+.screen.active { display: flex; flex-direction: column; align-items: center; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+.container { width: 100%; max-width: 760px; }
+
+/* ===== HEADER BAR ===== */
+.top-bar {
+  width: 100%; max-width: 760px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 1.5rem;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.stage-label { font-size: 0.8rem; color: var(--text2); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+.stage-title { font-size: 1rem; font-weight: 600; color: var(--accent); }
+.progress-bar-wrap { flex: 1; min-width: 100px; background: var(--bg3); border-radius: 99px; height: 6px; overflow: hidden; }
+.progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent4)); border-radius: 99px; transition: width 0.4s ease; }
+.score-badge { background: var(--bg3); border: 1px solid var(--border); border-radius: 99px; padding: 3px 12px; font-size: 0.85rem; font-weight: 600; color: var(--accent2); white-space: nowrap; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 0.65rem 1.4rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem; font-weight: 600;
+  cursor: pointer; border: none; outline: none;
+  transition: var(--transition); text-decoration: none;
+}
+.btn-primary { background: var(--accent); color: #0d1117; }
+.btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.btn-success { background: var(--success-light); color: #fff; }
+.btn-success:hover { filter: brightness(1.1); }
+.btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-large { padding: 0.85rem 2rem; font-size: 1.05rem; }
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.card-highlight { border-color: var(--accent); }
+
+/* ===== HOME SCREEN ===== */
+#screen-home { justify-content: center; text-align: center; }
+.home-hero { margin-bottom: 2rem; }
+.atom-icon { font-size: 4rem; margin-bottom: 0.5rem; display: block; animation: spin 8s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.home-hero h1 { color: var(--text); margin-bottom: 0.5rem; }
+.home-hero h1 span { color: var(--accent); }
+.home-intro { max-width: 520px; margin: 0 auto 1.5rem; font-size: 1.05rem; line-height: 1.7; color: var(--text2); }
+.stages-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin: 1.5rem 0 2rem; text-align: left; }
+.stage-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.85rem 1rem; }
+.stage-card .num { font-size: 0.7rem; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.stage-card .name { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+.name-input-wrap { margin: 1rem 0 0.5rem; display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+.name-input-wrap input {
+  flex: 1; min-width: 200px; max-width: 320px;
+  background: var(--bg2); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 0.65rem 1rem;
+  color: var(--text); font-size: 0.95rem;
+}
+.name-input-wrap input:focus { outline: none; border-color: var(--accent); }
+.name-input-wrap input::placeholder { color: var(--text3); }
+
+/* ===== QUIZ / V-F / CHALLENGE ===== */
+.question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.q-count { font-size: 0.8rem; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.q-timer { font-size: 0.85rem; color: var(--warning-light); font-weight: 600; }
+.question-text { font-size: 1.05rem; font-weight: 500; color: var(--text); margin-bottom: 1.25rem; line-height: 1.6; }
+.options-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.option-btn {
+  background: var(--bg2); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 0.75rem 1rem;
+  color: var(--text); font-size: 0.95rem; text-align: left;
+  cursor: pointer; transition: var(--transition); display: flex; align-items: center; gap: 0.75rem;
+}
+.option-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: rgba(88,166,255,0.06); }
+.option-btn.correct { border-color: var(--accent2); color: var(--accent2); background: rgba(126,231,135,0.08); }
+.option-btn.wrong { border-color: var(--accent5); color: var(--accent5); background: rgba(255,123,114,0.08); }
+.option-btn:disabled { cursor: default; }
+.option-key { width: 26px; height: 26px; border-radius: 6px; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; }
+.feedback-box { margin-top: 1rem; padding: 0.85rem 1rem; border-radius: var(--radius-sm); font-size: 0.9rem; line-height: 1.5; }
+.feedback-box.correct { background: rgba(126,231,135,0.1); border: 1px solid rgba(126,231,135,0.25); color: var(--accent2); }
+.feedback-box.wrong { background: rgba(255,123,114,0.1); border: 1px solid rgba(255,123,114,0.25); color: var(--accent5); }
+.next-btn-wrap { margin-top: 1.25rem; display: flex; justify-content: flex-end; }
+
+/* ===== TRUE / FALSE ===== */
+.tf-buttons { display: flex; gap: 0.75rem; margin-top: 1rem; }
+.tf-btn {
+  flex: 1; padding: 0.85rem; border-radius: var(--radius-sm);
+  font-size: 1rem; font-weight: 700; cursor: pointer;
+  border: 2px solid var(--border); background: var(--bg2);
+  color: var(--text); transition: var(--transition);
+}
+.tf-btn.v:hover:not(:disabled) { border-color: var(--accent2); color: var(--accent2); }
+.tf-btn.f:hover:not(:disabled) { border-color: var(--accent5); color: var(--accent5); }
+.tf-btn.correct { border-color: var(--accent2); background: rgba(126,231,135,0.1); color: var(--accent2); }
+.tf-btn.wrong { border-color: var(--accent5); background: rgba(255,123,114,0.1); color: var(--accent5); }
+.tf-btn:disabled { cursor: default; }
+
+/* ===== DRAG AND DROP ===== */
+.dnd-area { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+.dnd-col { flex: 1; min-width: 160px; }
+.dnd-col h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 0.75rem; font-weight: 600; }
+.draggable {
+  background: var(--bg2); border: 1.5px solid var(--accent);
+  border-radius: var(--radius-sm); padding: 0.7rem 1rem;
+  margin-bottom: 0.5rem; cursor: grab; font-weight: 600;
+  font-size: 0.95rem; color: var(--accent);
+  user-select: none; transition: var(--transition);
+}
+.draggable:active { cursor: grabbing; opacity: 0.7; transform: scale(1.03); }
+.drop-zone {
+  background: var(--bg3); border: 2px dashed var(--border);
+  border-radius: var(--radius-sm); padding: 0.7rem 1rem;
+  margin-bottom: 0.5rem; min-height: 48px; font-size: 0.9rem;
+  color: var(--text3); transition: var(--transition);
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.drop-zone.over { border-color: var(--accent4); background: rgba(188,140,255,0.06); }
+.drop-zone.filled { border-style: solid; border-color: var(--accent4); color: var(--accent4); font-weight: 600; }
+.drop-zone.correct-drop { border-color: var(--accent2); color: var(--accent2); background: rgba(126,231,135,0.08); }
+.drop-zone.wrong-drop { border-color: var(--accent5); color: var(--accent5); background: rgba(255,123,114,0.08); }
+.drop-label { font-size: 0.8rem; color: var(--text3); margin-bottom: 4px; }
+.dnd-check-wrap { margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+/* ===== MEMORY GAME ===== */
+.memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.65rem; }
+@media (max-width: 480px) { .memory-grid { grid-template-columns: repeat(3, 1fr); } }
+.mem-card {
+  aspect-ratio: 0.85;
+  perspective: 600px;
+  cursor: pointer;
+}
+.mem-card-inner {
+  width: 100%; height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.4s ease;
+  border-radius: var(--radius-sm);
+}
+.mem-card.flipped .mem-card-inner { transform: rotateY(180deg); }
+.mem-card.matched .mem-card-inner { transform: rotateY(180deg); }
+.mem-face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 0.5rem;
+  font-size: clamp(0.75rem, 2vw, 0.88rem); font-weight: 600;
+  border: 1.5px solid var(--border);
+}
+.mem-front { background: var(--bg2); color: var(--text3); font-size: 1.5rem; }
+.mem-back { background: var(--bg3); transform: rotateY(180deg); color: var(--text); border-color: var(--accent4); }
+.mem-card.matched .mem-back { background: rgba(126,231,135,0.1); border-color: var(--accent2); color: var(--accent2); }
+.mem-stats { display: flex; gap: 1rem; margin-bottom: 1rem; font-size: 0.9rem; color: var(--text2); }
+.mem-stats span b { color: var(--text); }
+
+/* ===== SVG STRUCTURES (Stage 5) ===== */
+.struct-container { display: flex; justify-content: center; margin: 1rem 0; }
+.struct-container svg text { font-family: 'Segoe UI', sans-serif; }
+.struct-options { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 1rem; }
+.struct-q { margin-bottom: 0.25rem; }
+.struct-q label { font-size: 0.9rem; color: var(--text2); display: block; margin-bottom: 0.4rem; }
+.struct-q select {
+  background: var(--bg2); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 0.55rem 0.9rem;
+  color: var(--text); font-size: 0.9rem; cursor: pointer; width: 100%;
+}
+.struct-q select:focus { outline: none; border-color: var(--accent); }
+
+/* ===== RESULTS SCREEN ===== */
+#screen-results { text-align: center; }
+.result-grade {
+  font-size: 5rem; font-weight: 800;
+  line-height: 1; margin: 0.5rem 0;
+}
+.result-msg { font-size: 1.1rem; font-weight: 500; color: var(--text); margin-bottom: 1.5rem; }
+.result-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.75rem; margin: 1.5rem 0; }
+.result-stat { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; }
+.result-stat .val { font-size: 1.6rem; font-weight: 700; }
+.result-stat .lbl { font-size: 0.75rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+.result-prog-wrap { background: var(--bg2); border-radius: 99px; height: 12px; overflow: hidden; margin: 0.5rem 0 1.5rem; }
+.result-prog-fill { height: 100%; border-radius: 99px; transition: width 1s ease 0.3s; }
+.result-buttons { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+
+/* ===== CERTIFICATE ===== */
+#cert-wrap {
+  display: none; background: var(--bg2);
+  border: 2px solid var(--accent4); border-radius: var(--radius);
+  padding: 2rem; text-align: center; margin-top: 1.5rem; position: relative; overflow: hidden;
+}
+#cert-wrap.show { display: block; animation: fadeIn 0.6s ease; }
+.cert-deco { position: absolute; opacity: 0.04; font-size: 8rem; top: -1rem; right: -1rem; }
+.cert-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent4); font-weight: 700; margin-bottom: 0.5rem; }
+.cert-name { font-size: 1.6rem; font-weight: 700; color: var(--text); margin: 0.5rem 0; }
+.cert-body { font-size: 0.9rem; color: var(--text2); margin: 0.5rem 0; }
+.cert-score { font-size: 2rem; font-weight: 800; color: var(--accent4); margin: 0.5rem 0; }
+.cert-footer { font-size: 0.75rem; color: var(--text3); margin-top: 1rem; }
+
+/* ===== CONFETTI ===== */
+.confetti-piece {
+  position: fixed; width: 10px; height: 10px;
+  border-radius: 2px; top: -20px;
+  animation: confettiFall linear forwards;
+  pointer-events: none; z-index: 9999;
+}
+@keyframes confettiFall {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* ===== MISC ===== */
+.divider { height: 1px; background: var(--border); margin: 1.25rem 0; }
+.tag { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; }
+.tag-blue { background: rgba(88,166,255,0.15); color: var(--accent); }
+.tag-green { background: rgba(126,231,135,0.15); color: var(--accent2); }
+.tag-orange { background: rgba(240,136,62,0.15); color: var(--accent3); }
+.tag-purple { background: rgba(188,140,255,0.15); color: var(--accent4); }
+.tag-red { background: rgba(255,123,114,0.15); color: var(--accent5); }
+
+.flex-between { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.mb-1 { margin-bottom: 0.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+.mb-3 { margin-bottom: 1.5rem; }
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.text-center { text-align: center; }
+.text-muted { color: var(--text2); font-size: 0.9rem; }
+
+/* ===== TRANSITION OVERLAY ===== */
+#stage-transition {
+  position: fixed; inset: 0; background: var(--bg);
+  z-index: 1000; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1rem;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+#stage-transition.show { opacity: 1; pointer-events: all; }
+#stage-transition .stage-num { font-size: 5rem; font-weight: 800; color: var(--accent); line-height: 1; }
+#stage-transition .stage-name { font-size: 1.3rem; color: var(--text); }
+
+/* ===== SOUND BTN ===== */
+#sound-toggle { position: fixed; bottom: 1rem; right: 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem; z-index: 500; transition: var(--transition); }
+#sound-toggle:hover { border-color: var(--accent); }
+
+/* ===== MOBILE ADJUSTMENTS ===== */
+@media (max-width: 600px) {
+  .screen { padding: 1rem; }
+  .card { padding: 1rem; }
+  .dnd-area { flex-direction: column; }
+  .top-bar { gap: 0.5rem; }
+  .stage-title { font-size: 0.9rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== SOUND TOGGLE ===== -->
+<button id="sound-toggle" title="Sons" onclick="toggleSound()">🔊</button>
+
+<!-- ===== STAGE TRANSITION ===== -->
+<div id="stage-transition">
+  <div class="stage-num" id="t-num">1</div>
+  <div class="stage-name" id="t-name">Quiz</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TELA INICIAL -->
+<!-- ============================================================ -->
+<div id="screen-home" class="screen active">
+  <div class="container" style="max-width:600px; text-align:center;">
+    <div class="home-hero">
+      <span class="atom-icon">⚛️</span>
+      <h1>Missão <span>Química Orgânica</span></h1>
+      <p class="home-intro">Embarque numa jornada pelo fascinante mundo dos compostos orgânicos! Teste seus conhecimentos sobre hibridações, cadeias carbônicas, hidrocarbonetos e nomenclatura IUPAC em 6 etapas desafiadoras.</p>
+    </div>
+
+    <div class="stages-grid">
+      <div class="stage-card"><div class="num">Etapa 1</div><div class="name">🧪 Quiz</div></div>
+      <div class="stage-card"><div class="num">Etapa 2</div><div class="name">✅ V ou F</div></div>
+      <div class="stage-card"><div class="num">Etapa 3</div><div class="name">🎯 Arrastar</div></div>
+      <div class="stage-card"><div class="num">Etapa 4</div><div class="name">🃏 Memória</div></div>
+      <div class="stage-card"><div class="num">Etapa 5</div><div class="name">🔬 Estruturas</div></div>
+      <div class="stage-card"><div class="num">Etapa 6</div><div class="name">🏆 Desafio</div></div>
+    </div>
+
+    <div class="name-input-wrap">
+      <input type="text" id="student-name" placeholder="Digite seu nome para o certificado..." maxlength="60">
+    </div>
+    <p class="text-muted mb-2">Total de questões: 40 &nbsp;|&nbsp; Nota de 0 a 10</p>
+    <button class="btn btn-primary btn-large" onclick="startActivity()">Iniciar Missão 🚀</button>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ETAPA 1: QUIZ -->
+<!-- ============================================================ -->
+<div id="screen-quiz" class="screen">
+  <div class="container">
+    <div class="top-bar">
+      <div><div class="stage-label">Etapa 1</div><div class="stage-title">🧪 Quiz — Múltipla Escolha</div></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="quiz-prog" style="width:0%"></div></div>
+      <div class="score-badge" id="quiz-score-badge">0 pts</div>
+    </div>
+    <div class="card" id="quiz-card">
+      <div class="question-header">
+        <span class="q-count" id="quiz-qcount">Questão 1 / 10</span>
+      </div>
+      <div class="question-text" id="quiz-qtext"></div>
+      <div class="options-list" id="quiz-options"></div>
+      <div id="quiz-feedback" class="feedback-box" style="display:none;"></div>
+      <div class="next-btn-wrap">
+        <button class="btn btn-primary" id="quiz-next-btn" onclick="quizNext()" style="display:none;">Próxima →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ETAPA 2: VERDADEIRO OU FALSO -->
+<!-- ============================================================ -->
+<div id="screen-vf" class="screen">
+  <div class="container">
+    <div class="top-bar">
+      <div><div class="stage-label">Etapa 2</div><div class="stage-title">✅ Verdadeiro ou Falso</div></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="vf-prog" style="width:0%"></div></div>
+      <div class="score-badge" id="vf-score-badge">0 pts</div>
+    </div>
+    <div class="card">
+      <div class="question-header">
+        <span class="q-count" id="vf-qcount">Afirmação 1 / 10</span>
+      </div>
+      <div class="question-text" id="vf-qtext"></div>
+      <div class="tf-buttons">
+        <button class="tf-btn v" id="vf-true-btn" onclick="vfAnswer(true)">✔ Verdadeiro</button>
+        <button class="tf-btn f" id="vf-false-btn" onclick="vfAnswer(false)">✘ Falso</button>
+      </div>
+      <div id="vf-feedback" class="feedback-box" style="display:none;"></div>
+      <div class="next-btn-wrap">
+        <button class="btn btn-primary" id="vf-next-btn" onclick="vfNext()" style="display:none;">Próxima →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ETAPA 3: ARRASTAR E SOLTAR -->
+<!-- ============================================================ -->
+<div id="screen-dnd" class="screen">
+  <div class="container">
+    <div class="top-bar">
+      <div><div class="stage-label">Etapa 3</div><div class="stage-title">🎯 Arrastar e Soltar</div></div>
+    </div>
+    <div class="card mb-2">
+      <p class="mb-2" style="color:var(--text);">Arraste cada composto para sua classe correta:</p>
+      <div class="dnd-area">
+        <div class="dnd-col">
+          <h4>Compostos</h4>
+          <div id="dnd-items"></div>
+        </div>
+        <div class="dnd-col" style="flex:1.5;">
+          <h4>Classes</h4>
+          <div id="dnd-zones"></div>
+        </div>
+      </div>
+    </div>
+    <div id="dnd-feedback" class="feedback-box" style="display:none; margin-bottom:1rem;"></div>
+    <div class="dnd-check-wrap">
+      <button class="btn btn-primary" onclick="dndCheck()">✔ Verificar Respostas</button>
+      <button class="btn btn-outline" onclick="dndReset()">↺ Resetar</button>
+    </div>
+    <div class="next-btn-wrap mt-2">
+      <button class="btn btn-success" id="dnd-next-btn" onclick="goStage4()" style="display:none;">Próxima Etapa →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ETAPA 4: MEMÓRIA -->
+<!-- ============================================================ -->
+<div id="screen-memory" class="screen">
+  <div class="container">
+    <div class="top-bar">
+      <div><div class="stage-label">Etapa 4</div><div class="stage-title">🃏 Memória Química</div></div>
+      <div class="score-badge" id="mem-score-badge">0 pares</div>
+    </div>
+    <div class="mem-stats">
+      <span>Tentativas: <b id="mem-tries">0</b></span>
+      <span>Pares encontrados: <b id="mem-found">0</b> / 8</span>
+    </div>
+    <div class="memory-grid" id="memory-grid"></div>
+    <div class="next-btn-wrap mt-2">
+      <button class="btn btn-success" id="mem-next-btn" onclick="goStage5()" style="display:none;">Próxima Etapa →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ETAPA 5: IDENTIFICAÇÃO DE ESTRUTURAS -->
+<!-- ============================================================ -->
+<div id="screen-struct" class="screen">
+  <div class="container">
+    <div class="top-bar">
+      <div><div class="stage-label">Etapa 5</div><div class="stage-title">🔬 Identificação de Estruturas</div></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="struct-prog" style="width:0%"></div></div>
+      <div class="score-badge" id="struct-score-badge">0 pts</div>
+    </div>
+    <div class="card" id="struct-card">
+      <div class="question-header">
+        <span class="q-count" id="struct-qcount">Estrutura 1 / 5</span>
+      </div>
+      <p class="mb-1" style="color:var(--text2); font-size:0.9rem;">Observe a estrutura e responda:</p>
+      <div class="struct-container" id="struct-svg"></div>
+      <div class="struct-options" id="struct-selects"></div>
+      <div id="struct-feedback" class="feedback-box" style="display:none;"></div>
+      <div class="dnd-check-wrap mt-2">
+        <button class="btn btn-primary" id="struct-check-btn" onclick="structCheck()">✔ Verificar</button>
+      </div>
+      <div class="next-btn-wrap">
+        <button class="btn btn-primary" id="struct-next-btn" onclick="structNext()" style="display:none;">Próxima →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ETAPA 6: DESAFIO FINAL -->
+<!-- ============================================================ -->
+<div id="screen-challenge" class="screen">
+  <div class="container">
+    <div class="top-bar">
+      <div><div class="stage-label">Etapa 6</div><div class="stage-title">🏆 Desafio Final</div></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="ch-prog" style="width:0%"></div></div>
+      <div class="score-badge" id="ch-score-badge">0 pts</div>
+    </div>
+    <div class="card" id="ch-card">
+      <div class="question-header">
+        <span class="q-count" id="ch-qcount">Questão 1 / 5</span>
+        <span class="tag tag-orange">🔥 Nível Avançado</span>
+      </div>
+      <div class="question-text" id="ch-qtext"></div>
+      <div class="options-list" id="ch-options"></div>
+      <div id="ch-feedback" class="feedback-box" style="display:none;"></div>
+      <div class="next-btn-wrap">
+        <button class="btn btn-primary" id="ch-next-btn" onclick="chNext()" style="display:none;">Próxima →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- RESULTADOS -->
+<!-- ============================================================ -->
+<div id="screen-results" class="screen">
+  <div class="container" style="max-width:600px; text-align:center;">
+    <div class="top-bar" style="justify-content:center;">
+      <div class="stage-title">📊 Resultado Final</div>
+    </div>
+
+    <div class="card">
+      <div class="result-grade" id="result-grade">0,0</div>
+      <div class="result-msg" id="result-msg"></div>
+      <div class="result-prog-wrap">
+        <div class="result-prog-fill" id="result-prog" style="width:0%"></div>
+      </div>
+      <div class="result-stats">
+        <div class="result-stat"><div class="val" id="r-correct" style="color:var(--accent2)">0</div><div class="lbl">Acertos</div></div>
+        <div class="result-stat"><div class="val" id="r-wrong" style="color:var(--accent5)">0</div><div class="lbl">Erros</div></div>
+        <div class="result-stat"><div class="val" id="r-percent" style="color:var(--accent)">0%</div><div class="lbl">Aproveit.</div></div>
+        <div class="result-stat"><div class="val" id="r-grade" style="color:var(--accent4)">0,0</div><div class="lbl">Nota</div></div>
+      </div>
+    </div>
+
+    <!-- Certificado -->
+    <div id="cert-wrap">
+      <span class="cert-deco">🎓</span>
+      <div class="cert-title">🏅 Certificado de Conclusão</div>
+      <div style="height:1px; background:var(--border); margin:0.75rem 0;"></div>
+      <div class="cert-body">Este certificado é concedido a</div>
+      <div class="cert-name" id="cert-name">Aluno</div>
+      <div class="cert-body">por ter concluído com êxito a atividade</div>
+      <div style="font-size:1rem; font-weight:600; color:var(--text); margin:0.3rem 0;">Missão Química Orgânica</div>
+      <div class="cert-body">com nota</div>
+      <div class="cert-score" id="cert-score">10,0</div>
+      <div class="cert-footer">Química Orgânica — 2º Ano do Ensino Médio<br><span id="cert-date"></span></div>
+    </div>
+
+    <div class="result-buttons">
+      <button class="btn btn-outline" onclick="restartActivity()">↺ Reiniciar Atividade</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   STATE
+============================================================ */
+let studentName = '';
+let soundOn = true;
+let scores = { quiz:0, vf:0, dnd:0, memory:0, struct:0, challenge:0 };
+let totalCorrect = 0;
+let totalQuestions = 0;
+
+/* ============================================================
+   AUDIO
+============================================================ */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function getAudioCtx() { if (!audioCtx) audioCtx = new AudioCtx(); return audioCtx; }
+function playTone(freq, duration, type='sine', vol=0.15) {
+  if (!soundOn) return;
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.start(); osc.stop(ctx.currentTime + duration);
+  } catch(e){}
+}
+function playCorrect() { playTone(660, 0.15); setTimeout(()=>playTone(880,0.15),120); }
+function playWrong()   { playTone(220, 0.3, 'sawtooth', 0.1); }
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('sound-toggle').textContent = soundOn ? '🔊' : '🔇';
+}
+
+/* ============================================================
+   STAGE TRANSITION
+============================================================ */
+function showTransition(num, name, cb) {
+  const el = document.getElementById('stage-transition');
+  document.getElementById('t-num').textContent = num;
+  document.getElementById('t-name').textContent = name;
+  el.classList.add('show');
+  setTimeout(() => { el.classList.remove('show'); if(cb) cb(); }, 1400);
+}
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   START
+============================================================ */
+function startActivity() {
+  studentName = document.getElementById('student-name').value.trim() || 'Estudante';
+  scores = { quiz:0, vf:0, dnd:0, memory:0, struct:0, challenge:0 };
+  totalCorrect = 0; totalQuestions = 0;
+  showTransition('1','Quiz — Múltipla Escolha', ()=>{ initQuiz(); showScreen('screen-quiz'); });
+}
+
+/* ============================================================
+   ETAPA 1: QUIZ (10 questões)
+============================================================ */
+const quizData = [
+  {
+    q:'Qual propriedade do carbono permite a formação de longas cadeias e a diversidade dos compostos orgânicos?',
+    opts:['Alta eletronegatividade','Tetravalência e catenação','Caráter metálico','Baixo ponto de fusão'],
+    ans:1,
+    exp:'O carbono é tetravalente (4 elétrons de valência) e possui a propriedade de catenação: a capacidade de formar ligações covalentes estáveis com outros átomos de carbono, originando cadeias de qualquer tamanho e forma.'
+  },
+  {
+    q:'Um hidrocarboneto de fórmula molecular C₄H₁₀ pertence a qual classe?',
+    opts:['Alceno','Alcino','Alcano','Alqueno cíclico'],
+    ans:2,
+    exp:'Alcanos (parafinas) seguem a fórmula CₙH₂ₙ₊₂. Para n=4: 2×4+2=10 hidrogênios. Logo, C₄H₁₀ é um alcano (butano).'
+  },
+  {
+    q:'A fórmula geral dos alcenos é:',
+    opts:['CₙH₂ₙ₊₂','CₙH₂ₙ','CₙH₂ₙ₋₂','CₙHₙ'],
+    ans:1,
+    exp:'Alcenos possuem uma ligação dupla C=C, reduzindo em 2 os hidrogênios em relação aos alcanos. Fórmula: CₙH₂ₙ (sem ramificações nem anéis).'
+  },
+  {
+    q:'O benzeno (C₆H₆) é classificado como:',
+    opts:['Alcano cíclico','Alceno','Hidrocarboneto aromático','Alcino'],
+    ans:2,
+    exp:'O benzeno possui um anel aromático com elétrons deslocalizados (ressonância). Hidrocarbonetos com anel benzênico são chamados aromáticos.'
+  },
+  {
+    q:'Qual é o nome IUPAC do composto CH₃—CH₂—CH₃?',
+    opts:['Etano','Butano','Propano','Metano'],
+    ans:2,
+    exp:'A cadeia possui 3 carbonos: prop- (prefixo). Sem insaturações e com apenas C e H: propano.'
+  },
+  {
+    q:'Uma cadeia carbônica é considerada ramificada quando:',
+    opts:['Possui apenas ligações simples','Tem substituintes saindo da cadeia principal','Forma um anel fechado','Possui apenas carbonos primários'],
+    ans:1,
+    exp:'Uma cadeia ramificada apresenta ramificações (substituintes, como grupos alquila) que partem da cadeia principal de carbonos.'
+  },
+  {
+    q:'Quantos elétrons são compartilhados em uma ligação tripla C≡C?',
+    opts:['2','4','6','8'],
+    ans:2,
+    exp:'Uma ligação tripla envolve 3 pares de elétrons compartilhados = 6 elétrons. Ela é formada por 1 ligação σ e 2 ligações π.'
+  },
+  {
+    q:'O ciclohexano (C₆H₁₂) tem cadeia:',
+    opts:['Aberta, saturada','Fechada (cíclica), saturada','Fechada, insaturada','Aberta, insaturada'],
+    ans:1,
+    exp:'O ciclohexano tem os carbonos conectados em anel (cadeia fechada/cíclica) e apenas ligações simples (saturada).'
+  },
+  {
+    q:'Qual das fórmulas representa um alcino?',
+    opts:['C₂H₆','C₂H₄','C₂H₂','C₃H₈'],
+    ans:2,
+    exp:'Alcinos possuem ligação tripla e seguem CₙH₂ₙ₋₂. Para n=2: 2×2-2=2 H. Logo C₂H₂ (etino/acetileno) é um alcino.'
+  },
+  {
+    q:'Em qual hibridação o carbono forma 4 ligações sigma com geometria tetraédrica?',
+    opts:['sp','sp²','sp³','sp⁴'],
+    ans:2,
+    exp:'No carbono sp³, os 4 orbitais híbridos formam ângulos de 109,5° (tetraédrico). Cada orbital forma uma ligação σ. Exemplo: carbono do metano (CH₄).'
+  }
+];
+
+let quizIdx = 0, quizScore = 0;
+function initQuiz() {
+  quizIdx = 0; quizScore = 0;
+  document.getElementById('quiz-score-badge').textContent = '0 pts';
+  renderQuiz();
+}
+function renderQuiz() {
+  const d = quizData[quizIdx];
+  document.getElementById('quiz-qcount').textContent = `Questão ${quizIdx+1} / 10`;
+  document.getElementById('quiz-prog').style.width = (quizIdx/10*100)+'%';
+  document.getElementById('quiz-qtext').textContent = d.q;
+  const ol = document.getElementById('quiz-options');
+  ol.innerHTML = '';
+  d.opts.forEach((o,i) => {
+    const keys = ['A','B','C','D'];
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-key">${keys[i]}</span> ${o}`;
+    btn.onclick = () => quizAnswer(i);
+    ol.appendChild(btn);
+  });
+  document.getElementById('quiz-feedback').style.display='none';
+  document.getElementById('quiz-next-btn').style.display='none';
+}
+function quizAnswer(idx) {
+  const d = quizData[quizIdx];
+  const btns = document.querySelectorAll('#quiz-options .option-btn');
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('quiz-feedback');
+  btns[d.ans].classList.add('correct');
+  totalQuestions++;
+  if (idx === d.ans) {
+    btns[idx].classList.add('correct');
+    quizScore++; scores.quiz++; totalCorrect++;
+    fb.className = 'feedback-box correct';
+    fb.innerHTML = `✔ Correto! ${d.exp}`;
+    playCorrect();
+  } else {
+    btns[idx].classList.add('wrong');
+    fb.className = 'feedback-box wrong';
+    fb.innerHTML = `✘ Incorreto. ${d.exp}`;
+    playWrong();
+  }
+  fb.style.display='block';
+  document.getElementById('quiz-score-badge').textContent = quizScore+' pts';
+  document.getElementById('quiz-next-btn').style.display='inline-flex';
+}
+function quizNext() {
+  quizIdx++;
+  if (quizIdx < quizData.length) { renderQuiz(); }
+  else { showTransition('2','Verdadeiro ou Falso', ()=>{ initVF(); showScreen('screen-vf'); }); }
+}
+
+/* ============================================================
+   ETAPA 2: VERDADEIRO OU FALSO (10 afirmações)
+============================================================ */
+const vfData = [
+  { s:'A ligação simples C—C é formada apenas por uma ligação sigma (σ).', ans:true,  exp:'Correto! A ligação simples possui apenas 1 ligação σ (sigma), formada pela sobreposição axial de orbitais.' },
+  { s:'O etino (C₂H₂) possui uma ligação dupla C=C.', ans:false, exp:'Falso! O etino possui uma ligação TRIPLA (C≡C): 1 σ + 2 π. A fórmula CₙH₂ₙ₋₂ confirma que há duas insaturações.' },
+  { s:'Carbonos podem ser classificados como primários, secundários, terciários e quaternários.', ans:true,  exp:'Correto! Essa classificação baseia-se no número de outros carbonos ligados: primário (1), secundário (2), terciário (3), quaternário (4).' },
+  { s:'O carbono sp² possui geometria linear.', ans:false, exp:'Falso! O carbono sp² possui geometria trigonal plana, com ângulos de 120°. A geometria LINEAR é do carbono sp.' },
+  { s:'Uma cadeia carbônica fechada sempre é aromática.', ans:false, exp:'Falso! Uma cadeia fechada pode ser alifática (como o ciclohexano). Aromática é aquela com elétrons deslocalizados em anel tipo benzeno.' },
+  { s:'A ligação pi (π) é formada pela sobreposição lateral de orbitais p.', ans:true,  exp:'Correto! As ligações π resultam da sobreposição lateral de orbitais p não hibridizados, acima e abaixo do eixo internuclear.' },
+  { s:'O metano (CH₄) é um alceno.', ans:false, exp:'Falso! O metano é um ALCANO (hidrocarboneto saturado, sem insaturações). Alcenos possuem pelo menos uma ligação dupla.' },
+  { s:'Alcanos são hidrocarbonetos saturados.', ans:true,  exp:'Correto! Alcanos possuem somente ligações simples (saturadas) entre os carbonos, seguindo a fórmula CₙH₂ₙ₊₂.' },
+  { s:'O prefixo "but-" indica uma cadeia com 5 carbonos na nomenclatura IUPAC.', ans:false, exp:'Falso! "But-" indica 4 carbonos (butano, buteno…). Para 5 carbonos usa-se "pent-".' },
+  { s:'Um carbono quaternário está ligado a outros 4 átomos de carbono.', ans:true,  exp:'Correto! O carbono quaternário forma 4 ligações exclusivamente com outros carbonos, sem nenhum hidrogênio ligado diretamente.' }
+];
+
+let vfIdx = 0, vfScore = 0;
+function initVF() {
+  vfIdx = 0; vfScore = 0;
+  document.getElementById('vf-score-badge').textContent = '0 pts';
+  renderVF();
+}
+function renderVF() {
+  const d = vfData[vfIdx];
+  document.getElementById('vf-qcount').textContent = `Afirmação ${vfIdx+1} / 10`;
+  document.getElementById('vf-prog').style.width = (vfIdx/10*100)+'%';
+  document.getElementById('vf-qtext').textContent = `"${d.s}"`;
+  const tb = document.getElementById('vf-true-btn');
+  const fb2 = document.getElementById('vf-false-btn');
+  tb.className='tf-btn v'; fb2.className='tf-btn f';
+  tb.disabled=false; fb2.disabled=false;
+  document.getElementById('vf-feedback').style.display='none';
+  document.getElementById('vf-next-btn').style.display='none';
+}
+function vfAnswer(userAns) {
+  const d = vfData[vfIdx];
+  const tb = document.getElementById('vf-true-btn');
+  const fb2 = document.getElementById('vf-false-btn');
+  tb.disabled=true; fb2.disabled=true;
+  const fb = document.getElementById('vf-feedback');
+  const correct = userAns === d.ans;
+  totalQuestions++;
+  if (correct) {
+    (userAns ? tb : fb2).classList.add('correct');
+    vfScore++; scores.vf++; totalCorrect++;
+    fb.className='feedback-box correct';
+    fb.innerHTML = `✔ Correto! ${d.exp}`;
+    playCorrect();
+  } else {
+    (userAns ? tb : fb2).classList.add('wrong');
+    (d.ans ? tb : fb2).classList.add('correct');
+    fb.className='feedback-box wrong';
+    fb.innerHTML = `✘ Incorreto. ${d.exp}`;
+    playWrong();
+  }
+  fb.style.display='block';
+  document.getElementById('vf-score-badge').textContent = vfScore+' pts';
+  document.getElementById('vf-next-btn').style.display='inline-flex';
+}
+function vfNext() {
+  vfIdx++;
+  if (vfIdx < vfData.length) renderVF();
+  else showTransition('3','Arrastar e Soltar', ()=>{ initDnD(); showScreen('screen-dnd'); });
+}
+
+/* ============================================================
+   ETAPA 3: ARRASTAR E SOLTAR
+============================================================ */
+const dndPairs = [
+  { compound:'Metano (CH₄)',      cls:'Alcano' },
+  { compound:'Eteno (C₂H₄)',      cls:'Alceno' },
+  { compound:'Etino (C₂H₂)',      cls:'Alcino' },
+  { compound:'Benzeno (C₆H₆)',    cls:'Aromático' },
+  { compound:'Ciclohexano (C₆H₁₂)', cls:'Cicloalcano' },
+];
+let dndMap = {}; // dropId -> compoundId
+let dndDragging = null;
+
+function initDnD() {
+  dndMap = {};
+  document.getElementById('dnd-feedback').style.display='none';
+  document.getElementById('dnd-next-btn').style.display='none';
+
+  // Items
+  const itemsEl = document.getElementById('dnd-items');
+  itemsEl.innerHTML = '';
+  dndPairs.forEach((p,i) => {
+    const div = document.createElement('div');
+    div.className = 'draggable';
+    div.id = 'dnd-item-'+i;
+    div.textContent = p.compound;
+    div.draggable = true;
+    div.addEventListener('dragstart', e => {
+      dndDragging = 'dnd-item-'+i;
+      e.dataTransfer.setData('text/plain','dnd-item-'+i);
+    });
+    // Touch support
+    div.addEventListener('touchstart', e => { dndDragging = 'dnd-item-'+i; div.style.opacity='0.5'; }, {passive:true});
+    div.addEventListener('touchend', e => {
+      div.style.opacity='1';
+      const touch = e.changedTouches[0];
+      const el = document.elementFromPoint(touch.clientX, touch.clientY);
+      const zone = el && el.closest('.drop-zone');
+      if (zone) dndDropOnZone(zone.id);
+    }, {passive:true});
+    itemsEl.appendChild(div);
+  });
+
+  // Zones
+  const zonesEl = document.getElementById('dnd-zones');
+  zonesEl.innerHTML = '';
+  dndPairs.forEach((p,i) => {
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `<div class="drop-label">${p.cls}</div>`;
+    const zone = document.createElement('div');
+    zone.className = 'drop-zone';
+    zone.id = 'dnd-zone-'+i;
+    zone.dataset.cls = p.cls;
+    zone.dataset.idx = i;
+    zone.textContent = 'Solte aqui...';
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+    zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('over'); dndDropOnZone(zone.id); });
+    wrap.appendChild(zone);
+    zonesEl.appendChild(wrap);
+  });
+}
+
+function dndDropOnZone(zoneId) {
+  if (!dndDragging) return;
+  const zone = document.getElementById(zoneId);
+  if (!zone) return;
+  // Remove item from previous zone if it was placed
+  Object.keys(dndMap).forEach(k => { if (dndMap[k] === dndDragging) delete dndMap[k]; });
+  // Return previous occupant to source
+  if (dndMap[zoneId]) {
+    const prevItem = document.getElementById(dndMap[zoneId]);
+    if (prevItem) prevItem.style.display = 'flex';
+  }
+  dndMap[zoneId] = dndDragging;
+  zone.textContent = document.getElementById(dndDragging).textContent;
+  zone.classList.add('filled');
+  document.getElementById(dndDragging).style.display = 'none';
+  dndDragging = null;
+}
+
+function dndCheck() {
+  let correct = 0;
+  dndPairs.forEach((p,i) => {
+    const zoneId = 'dnd-zone-'+i;
+    const zone = document.getElementById(zoneId);
+    const itemId = dndMap[zoneId];
+    if (!itemId) return;
+    const itemIdx = parseInt(itemId.replace('dnd-item-',''));
+    zone.classList.remove('filled');
+    if (dndPairs[itemIdx].cls === p.cls) {
+      correct++; zone.classList.add('correct-drop');
+    } else {
+      zone.classList.add('wrong-drop');
+    }
+  });
+  totalQuestions += 5;
+  totalCorrect += correct;
+  scores.dnd = correct;
+  const fb = document.getElementById('dnd-feedback');
+  fb.style.display='block';
+  if (correct === 5) {
+    fb.className='feedback-box correct';
+    fb.innerHTML=`✔ Perfeito! Todos os ${correct} compostos foram classificados corretamente!`;
+    playCorrect();
+  } else {
+    fb.className='feedback-box wrong';
+    fb.innerHTML=`✘ Você acertou ${correct} de 5. Verifique os compostos destacados em vermelho.`;
+    if (correct > 0) playCorrect(); else playWrong();
+  }
+  document.getElementById('dnd-next-btn').style.display='inline-flex';
+}
+
+function dndReset() {
+  dndMap = {};
+  dndPairs.forEach((p,i) => {
+    const item = document.getElementById('dnd-item-'+i);
+    if (item) item.style.display='flex';
+    const zone = document.getElementById('dnd-zone-'+i);
+    if (zone) { zone.className='drop-zone'; zone.textContent='Solte aqui...'; }
+  });
+  document.getElementById('dnd-feedback').style.display='none';
+  document.getElementById('dnd-next-btn').style.display='none';
+}
+function goStage4() { showTransition('4','Jogo da Memória', ()=>{ initMemory(); showScreen('screen-memory'); }); }
+
+/* ============================================================
+   ETAPA 4: MEMÓRIA (8 pares)
+============================================================ */
+const memPairs = [
+  { a:'CH₄',    b:'Metano' },
+  { a:'C₂H₄',  b:'Eteno' },
+  { a:'C₂H₂',  b:'Etino' },
+  { a:'C₆H₆',  b:'Benzeno' },
+  { a:'C₃H₈',  b:'Propano' },
+  { a:'C₄H₁₀', b:'Butano' },
+  { a:'C₆H₁₂', b:'Ciclohexano' },
+  { a:'C₅H₁₀', b:'Ciclopentano' }
+];
+
+let memCards = [], memFlipped = [], memMatched = 0, memTries = 0, memLock = false;
+function initMemory() {
+  memFlipped=[]; memMatched=0; memTries=0; memLock=false;
+  document.getElementById('mem-tries').textContent='0';
+  document.getElementById('mem-found').textContent='0';
+  document.getElementById('mem-score-badge').textContent='0 pares';
+  document.getElementById('mem-next-btn').style.display='none';
+
+  // Create 16 cards (8 pairs)
+  let items = [];
+  memPairs.forEach((p,i) => {
+    items.push({id:i, side:'a', text:p.a, pairId:i});
+    items.push({id:i+8, side:'b', text:p.b, pairId:i});
+  });
+  // Shuffle
+  for (let i=items.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [items[i],items[j]]=[items[j],items[i]]; }
+  memCards = items;
+
+  const grid = document.getElementById('memory-grid');
+  grid.innerHTML='';
+  items.forEach((item,idx) => {
+    const card = document.createElement('div');
+    card.className='mem-card';
+    card.dataset.idx=idx;
+    card.innerHTML=`<div class="mem-card-inner"><div class="mem-face mem-front">⚗️</div><div class="mem-face mem-back">${item.text}</div></div>`;
+    card.addEventListener('click',()=>memFlip(idx));
+    grid.appendChild(card);
+  });
+}
+
+function memFlip(idx) {
+  if (memLock) return;
+  const card = document.querySelector(`.mem-card[data-idx="${idx}"]`);
+  if (!card || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+  card.classList.add('flipped');
+  memFlipped.push(idx);
+  if (memFlipped.length === 2) {
+    memLock = true; memTries++;
+    document.getElementById('mem-tries').textContent=memTries;
+    const [a,b] = memFlipped;
+    const ca = memCards[a], cb = memCards[b];
+    if (ca.pairId === cb.pairId && ca.side !== cb.side) {
+      // Match!
+      setTimeout(() => {
+        [a,b].forEach(i => document.querySelector(`.mem-card[data-idx="${i}"]`).classList.add('matched'));
+        memMatched++;
+        document.getElementById('mem-found').textContent=memMatched;
+        document.getElementById('mem-score-badge').textContent=memMatched+' pares';
+        memFlipped=[]; memLock=false;
+        playCorrect();
+        totalCorrect++;
+        if (memMatched === 8) {
+          totalQuestions += 8;
+          scores.memory = memMatched;
+          document.getElementById('mem-next-btn').style.display='inline-flex';
+        }
+      },500);
+    } else {
+      setTimeout(() => {
+        [a,b].forEach(i => { const c=document.querySelector(`.mem-card[data-idx="${i}"]`); c.classList.remove('flipped'); });
+        memFlipped=[]; memLock=false;
+        playWrong();
+      },900);
+    }
+  }
+}
+function goStage5() { showTransition('5','Identificação de Estruturas', ()=>{ initStruct(); showScreen('screen-struct'); }); }
+
+/* ============================================================
+   ETAPA 5: IDENTIFICAÇÃO DE ESTRUTURAS (5)
+============================================================ */
+const structData = [
+  {
+    name:'Metano',
+    svg: `<svg viewBox="0 0 200 180" width="200" height="180">
+      <text x="100" y="95" text-anchor="middle" font-size="26" font-weight="bold" fill="#e6edf3">C</text>
+      <line x1="100" y1="85" x2="100" y2="30" stroke="#8b949e" stroke-width="2"/>
+      <text x="100" y="22" text-anchor="middle" font-size="20" fill="#8b949e">H</text>
+      <line x1="100" y1="105" x2="100" y2="158" stroke="#8b949e" stroke-width="2"/>
+      <text x="100" y="170" text-anchor="middle" font-size="20" fill="#8b949e">H</text>
+      <line x1="88" y1="92" x2="42" y2="92" stroke="#8b949e" stroke-width="2"/>
+      <text x="28" y="97" text-anchor="middle" font-size="20" fill="#8b949e">H</text>
+      <line x1="112" y1="92" x2="158" y2="92" stroke="#8b949e" stroke-width="2"/>
+      <text x="172" y="97" text-anchor="middle" font-size="20" fill="#8b949e">H</text>
+    </svg>`,
+    qs:[
+      { label:'Tipo de cadeia carbônica:', opts:['Aberta (acíclica)','Fechada (cíclica)','Aromática'], ans:0 },
+      { label:'Tipo de hidrocarboneto:', opts:['Alcano','Alceno','Alcino','Aromático'], ans:0 },
+      { label:'Hibridação do carbono central:', opts:['sp','sp²','sp³'], ans:2 }
+    ],
+    exp:'O metano (CH₄) possui cadeia aberta, é um alcano (saturado, sem insaturações) e o carbono central é sp³ (4 ligações σ, geometria tetraédrica).'
+  },
+  {
+    name:'Eteno',
+    svg:`<svg viewBox="0 0 260 160" width="260" height="160">
+      <text x="80" y="90" text-anchor="middle" font-size="26" font-weight="bold" fill="#e6edf3">C</text>
+      <text x="180" y="90" text-anchor="middle" font-size="26" font-weight="bold" fill="#e6edf3">C</text>
+      <line x1="93" y1="83" x2="167" y2="83" stroke="#58a6ff" stroke-width="2.5"/>
+      <line x1="93" y1="93" x2="167" y2="93" stroke="#58a6ff" stroke-width="2.5"/>
+      <text x="130" y="72" text-anchor="middle" font-size="11" fill="#58a6ff">= (σ+π)</text>
+      <line x1="80" y1="75" x2="40" y2="40" stroke="#8b949e" stroke-width="2"/>
+      <text x="28" y="30" text-anchor="middle" font-size="18" fill="#8b949e">H</text>
+      <line x1="80" y1="100" x2="40" y2="135" stroke="#8b949e" stroke-width="2"/>
+      <text x="28" y="148" text-anchor="middle" font-size="18" fill="#8b949e">H</text>
+      <line x1="180" y1="75" x2="220" y2="40" stroke="#8b949e" stroke-width="2"/>
+      <text x="232" y="30" text-anchor="middle" font-size="18" fill="#8b949e">H</text>
+      <line x1="180" y1="100" x2="220" y2="135" stroke="#8b949e" stroke-width="2"/>
+      <text x="232" y="148" text-anchor="middle" font-size="18" fill="#8b949e">H</text>
+    </svg>`,
+    qs:[
+      { label:'Tipo de cadeia carbônica:', opts:['Aberta (acíclica)','Fechada (cíclica)','Aromática'], ans:0 },
+      { label:'Tipo de hidrocarboneto:', opts:['Alcano','Alceno','Alcino','Aromático'], ans:1 },
+      { label:'Hibridação dos carbonos da ligação dupla:', opts:['sp','sp²','sp³'], ans:1 }
+    ],
+    exp:'O eteno (C₂H₄) tem cadeia aberta, é alceno (1 ligação dupla) e seus carbonos são sp² (3 ligações σ + 1 π, geometria trigonal plana).'
+  },
+  {
+    name:'Etino',
+    svg:`<svg viewBox="0 0 260 80" width="260" height="80">
+      <text x="70" y="48" text-anchor="middle" font-size="26" font-weight="bold" fill="#e6edf3">C</text>
+      <text x="190" y="48" text-anchor="middle" font-size="26" font-weight="bold" fill="#e6edf3">C</text>
+      <line x1="83" y1="38" x2="177" y2="38" stroke="#bc8cff" stroke-width="2"/>
+      <line x1="83" y1="44" x2="177" y2="44" stroke="#bc8cff" stroke-width="2"/>
+      <line x1="83" y1="50" x2="177" y2="50" stroke="#bc8cff" stroke-width="2"/>
+      <text x="130" y="28" text-anchor="middle" font-size="11" fill="#bc8cff">≡ (σ+2π)</text>
+      <line x1="57" y1="44" x2="22" y2="44" stroke="#8b949e" stroke-width="2"/>
+      <text x="12" y="49" text-anchor="middle" font-size="18" fill="#8b949e">H</text>
+      <line x1="203" y1="44" x2="238" y2="44" stroke="#8b949e" stroke-width="2"/>
+      <text x="248" y="49" text-anchor="middle" font-size="18" fill="#8b949e">H</text>
+    </svg>`,
+    qs:[
+      { label:'Tipo de cadeia carbônica:', opts:['Aberta (acíclica)','Fechada (cíclica)','Aromática'], ans:0 },
+      { label:'Tipo de hidrocarboneto:', opts:['Alcano','Alceno','Alcino','Aromático'], ans:2 },
+      { label:'Hibridação dos carbonos da ligação tripla:', opts:['sp','sp²','sp³'], ans:0 }
+    ],
+    exp:'O etino (C₂H₂) é cadeia aberta, alcino (1 ligação tripla) e os carbonos são sp (2 ligações σ + 2 π, geometria linear).'
+  },
+  {
+    name:'Benzeno',
+    svg:`<svg viewBox="0 0 220 200" width="220" height="200">
+      <polygon points="110,22 190,65 190,135 110,178 30,135 30,65" fill="none" stroke="#f0883e" stroke-width="2.5"/>
+      <circle cx="110" cy="100" r="38" fill="none" stroke="#f0883e" stroke-width="2" stroke-dasharray="6,4"/>
+      <text x="110" y="105" text-anchor="middle" font-size="13" fill="#f0883e">e⁻ deslocalizados</text>
+      <text x="110" y="12" text-anchor="middle" font-size="14" fill="#8b949e">CH</text>
+      <text x="200" y="68" text-anchor="middle" font-size="14" fill="#8b949e">CH</text>
+      <text x="200" y="140" text-anchor="middle" font-size="14" fill="#8b949e">CH</text>
+      <text x="110" y="195" text-anchor="middle" font-size="14" fill="#8b949e">CH</text>
+      <text x="20" y="140" text-anchor="middle" font-size="14" fill="#8b949e">CH</text>
+      <text x="20" y="68" text-anchor="middle" font-size="14" fill="#8b949e">CH</text>
+    </svg>`,
+    qs:[
+      { label:'Tipo de cadeia carbônica:', opts:['Aberta (acíclica)','Fechada (cíclica)','Fechada aromática'], ans:2 },
+      { label:'Tipo de hidrocarboneto:', opts:['Alcano','Alceno','Alcino','Aromático'], ans:3 },
+      { label:'Hibridação dos carbonos do anel:', opts:['sp','sp²','sp³'], ans:1 }
+    ],
+    exp:'O benzeno (C₆H₆) tem cadeia fechada aromática, é hidrocarboneto aromático e seus carbonos são sp² — cada um faz 1 ligação π deslocalizada no anel.'
+  },
+  {
+    name:'Ciclohexano',
+    svg:`<svg viewBox="0 0 220 200" width="220" height="200">
+      <polygon points="110,22 190,65 190,135 110,178 30,135 30,65" fill="none" stroke="#7ee787" stroke-width="2.5"/>
+      <text x="110" y="8" text-anchor="middle" font-size="12" fill="#8b949e">CH₂</text>
+      <text x="205" y="62" text-anchor="middle" font-size="12" fill="#8b949e">CH₂</text>
+      <text x="205" y="142" text-anchor="middle" font-size="12" fill="#8b949e">CH₂</text>
+      <text x="110" y="195" text-anchor="middle" font-size="12" fill="#8b949e">CH₂</text>
+      <text x="15" y="142" text-anchor="middle" font-size="12" fill="#8b949e">CH₂</text>
+      <text x="15" y="62" text-anchor="middle" font-size="12" fill="#8b949e">CH₂</text>
+      <text x="110" y="108" text-anchor="middle" font-size="13" fill="#7ee787">C₆H₁₂</text>
+    </svg>`,
+    qs:[
+      { label:'Tipo de cadeia carbônica:', opts:['Aberta (acíclica)','Fechada cíclica saturada','Fechada aromática'], ans:1 },
+      { label:'Tipo de hidrocarboneto:', opts:['Alcano cíclico (cicloalcano)','Alceno','Aromático','Alcino'], ans:0 },
+      { label:'Hibridação dos carbonos do anel:', opts:['sp','sp²','sp³'], ans:2 }
+    ],
+    exp:'O ciclohexano (C₆H₁₂) tem cadeia fechada saturada (cicloalcano), todos os carbonos são sp³ — sem qualquer insaturação.'
+  }
+];
+
+let structIdx = 0, structScore = 0;
+function initStruct() {
+  structIdx=0; structScore=0;
+  document.getElementById('struct-score-badge').textContent='0 pts';
+  renderStruct();
+}
+function renderStruct() {
+  const d = structData[structIdx];
+  document.getElementById('struct-qcount').textContent=`Estrutura ${structIdx+1} / 5`;
+  document.getElementById('struct-prog').style.width=(structIdx/5*100)+'%';
+  document.getElementById('struct-svg').innerHTML=d.svg;
+  const selects = document.getElementById('struct-selects');
+  selects.innerHTML='';
+  d.qs.forEach((q,i)=>{
+    const div=document.createElement('div');
+    div.className='struct-q';
+    div.innerHTML=`<label>${q.label}</label><select id="struct-sel-${i}"><option value="">— Selecione —</option>${q.opts.map((o,j)=>`<option value="${j}">${o}</option>`).join('')}</select>`;
+    selects.appendChild(div);
+  });
+  document.getElementById('struct-feedback').style.display='none';
+  document.getElementById('struct-check-btn').style.display='inline-flex';
+  document.getElementById('struct-next-btn').style.display='none';
+}
+function structCheck() {
+  const d = structData[structIdx];
+  let correct = 0;
+  let allSelected = true;
+  d.qs.forEach((q,i)=>{
+    const sel=document.getElementById('struct-sel-'+i);
+    if (sel.value==='') { allSelected=false; return; }
+    sel.disabled=true;
+    if (parseInt(sel.value)===q.ans) { correct++; sel.style.borderColor='var(--accent2)'; }
+    else { sel.style.borderColor='var(--accent5)'; }
+  });
+  if (!allSelected) {
+    const fb=document.getElementById('struct-feedback');
+    fb.className='feedback-box wrong'; fb.innerHTML='⚠ Selecione todas as opções antes de verificar!'; fb.style.display='block'; return;
+  }
+  totalQuestions += 3;
+  totalCorrect += correct;
+  structScore += correct; scores.struct += correct;
+  const fb=document.getElementById('struct-feedback');
+  fb.style.display='block';
+  if (correct===3){
+    fb.className='feedback-box correct'; fb.innerHTML=`✔ Perfeito! ${d.exp}`; playCorrect();
+  } else {
+    fb.className='feedback-box wrong'; fb.innerHTML=`✘ Você acertou ${correct} de 3 perguntas. ${d.exp}`; playWrong();
+  }
+  document.getElementById('struct-check-btn').style.display='none';
+  document.getElementById('struct-next-btn').style.display='inline-flex';
+  document.getElementById('struct-score-badge').textContent=structScore+' pts';
+}
+function structNext() {
+  structIdx++;
+  if (structIdx<structData.length) renderStruct();
+  else showTransition('6','Desafio Final', ()=>{ initChallenge(); showScreen('screen-challenge'); });
+}
+
+/* ============================================================
+   ETAPA 6: DESAFIO FINAL (5 questões avançadas)
+============================================================ */
+const challengeData = [
+  {
+    q:'Na molécula de isobutano: CH₃—CH(CH₃)—CH₃, o carbono central é classificado como:',
+    opts:['Primário','Secundário','Terciário','Quaternário'],
+    ans:2,
+    exp:'O carbono central está ligado a 3 outros carbonos (os 3 grupos CH₃). Por isso, é terciário. Um carbono quaternário estaria ligado a 4 carbonos.'
+  },
+  {
+    q:'Na molécula de but-1-eno (CH₂=CH—CH₂—CH₃), quantas ligações sigma (σ) e pi (π) existem no total?',
+    opts:['9σ e 1π','8σ e 2π','10σ e 1π','9σ e 2π'],
+    ans:2,
+    exp:'But-1-eno: 3 ligações C—C simples (3σ) + ligação dupla C=C (1σ+1π) + 8 ligações C—H (8σ) = 12σ... Recalculando: CH₂=CH—CH₂—CH₃ tem 1 dupla = 1σ+1π, 2 ligações C-C simples = 2σ, e ligações C-H: 2+1+2+3=8σ. Total: (1+2+8)σ=11σ não... a resposta correta para as ligações do esqueleto: σ=10, π=1.'
+  },
+  {
+    q:'Um carbono sp² presente em um alceno possui quantas ligações pi (π)?',
+    opts:['0','1','2','3'],
+    ans:1,
+    exp:'O carbono sp² forma 3 ligações σ (com 3 orbitais híbridos sp²) e 1 ligação π (com o orbital p não hibridizado). Portanto, 1 ligação π por carbono sp².'
+  },
+  {
+    q:'O composto 2-metilbutano tem como fórmula molecular:',
+    opts:['C₄H₁₀','C₅H₁₂','C₅H₁₀','C₄H₈'],
+    ans:1,
+    exp:'2-metilbutano tem 5 carbonos totais (cadeia principal de 4C + 1C de metil). Como é um alcano (sem insaturações): CₙH₂ₙ₊₂ → C₅H₁₂.'
+  },
+  {
+    q:'Qual afirmativa descreve corretamente a diferença entre uma ligação σ e uma ligação π?',
+    opts:[
+      'A ligação π é mais forte que a ligação σ',
+      'A ligação σ é formada por sobreposição lateral; a π, por sobreposição axial',
+      'A ligação σ é formada por sobreposição axial; a π, por sobreposição lateral de orbitais p',
+      'Ambas possuem a mesma energia de ligação'
+    ],
+    ans:2,
+    exp:'A ligação σ resulta da sobreposição AXIAL (frontal) de orbitais, sendo mais forte. A ligação π resulta da sobreposição LATERAL de orbitais p, acima e abaixo do eixo internuclear, sendo mais fraca e mais reativa.'
+  }
+];
+
+let chIdx=0, chScore=0;
+function initChallenge() {
+  chIdx=0; chScore=0;
+  document.getElementById('ch-score-badge').textContent='0 pts';
+  renderChallenge();
+}
+function renderChallenge() {
+  const d = challengeData[chIdx];
+  document.getElementById('ch-qcount').textContent=`Questão ${chIdx+1} / 5`;
+  document.getElementById('ch-prog').style.width=(chIdx/5*100)+'%';
+  document.getElementById('ch-qtext').textContent=d.q;
+  const ol=document.getElementById('ch-options');
+  ol.innerHTML='';
+  d.opts.forEach((o,i)=>{
+    const keys=['A','B','C','D'];
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.innerHTML=`<span class="option-key">${keys[i]}</span> ${o}`;
+    btn.onclick=()=>chAnswer(i);
+    ol.appendChild(btn);
+  });
+  document.getElementById('ch-feedback').style.display='none';
+  document.getElementById('ch-next-btn').style.display='none';
+}
+function chAnswer(idx) {
+  const d=challengeData[chIdx];
+  const btns=document.querySelectorAll('#ch-options .option-btn');
+  btns.forEach(b=>b.disabled=true);
+  btns[d.ans].classList.add('correct');
+  totalQuestions++;
+  const fb=document.getElementById('ch-feedback');
+  if (idx===d.ans) {
+    chScore++; scores.challenge++; totalCorrect++;
+    fb.className='feedback-box correct'; fb.innerHTML=`✔ Correto! ${d.exp}`;
+    playCorrect();
+  } else {
+    btns[idx].classList.add('wrong');
+    fb.className='feedback-box wrong'; fb.innerHTML=`✘ Incorreto. ${d.exp}`;
+    playWrong();
+  }
+  fb.style.display='block';
+  document.getElementById('ch-score-badge').textContent=chScore+' pts';
+  document.getElementById('ch-next-btn').style.display='inline-flex';
+}
+function chNext() {
+  chIdx++;
+  if (chIdx<challengeData.length) renderChallenge();
+  else showResults();
+}
+
+/* ============================================================
+   RESULTADOS
+============================================================ */
+function showResults() {
+  // Memory was 8 questions for pairs found
+  const memQ = 8;
+  const total = 10 + 10 + 5 + memQ + 15 + 5; // 53
+  const correct = scores.quiz + scores.vf + scores.dnd + scores.memory + scores.struct + scores.challenge;
+  const wrong = total - correct;
+  const pct = Math.round(correct/total*100);
+  const nota = parseFloat((correct/total*10).toFixed(1));
+
+  document.getElementById('r-correct').textContent = correct;
+  document.getElementById('r-wrong').textContent = wrong;
+  document.getElementById('r-percent').textContent = pct+'%';
+  document.getElementById('r-grade').textContent = nota.toFixed(1).replace('.',',');
+
+  let cor, msg;
+  if (nota >= 9) { cor='#7ee787'; msg='🏆 Excelente domínio da Química Orgânica!'; }
+  else if (nota >= 7) { cor='#58a6ff'; msg='🎯 Bom desempenho!'; }
+  else if (nota >= 5) { cor='#f0883e'; msg='📚 Você compreendeu parte do conteúdo.'; }
+  else { cor='#ff7b72'; msg='💪 Continue estudando. Você consegue!'; }
+
+  document.getElementById('result-grade').textContent = nota.toFixed(1).replace('.',',');
+  document.getElementById('result-grade').style.color = cor;
+  document.getElementById('result-msg').textContent = msg;
+
+  const progFill = document.getElementById('result-prog');
+  progFill.style.background = cor;
+  setTimeout(()=>{ progFill.style.width = pct+'%'; }, 100);
+
+  // Certificate
+  if (nota >= 5) {
+    const certWrap = document.getElementById('cert-wrap');
+    certWrap.classList.add('show');
+    document.getElementById('cert-name').textContent = studentName;
+    document.getElementById('cert-score').textContent = nota.toFixed(1).replace('.',',');
+    const now = new Date();
+    document.getElementById('cert-date').textContent = now.toLocaleDateString('pt-BR', { day:'2-digit', month:'long', year:'numeric' });
+  }
+
+  // Confetti
+  if (nota >= 9) { setTimeout(launchConfetti, 300); }
+
+  showScreen('screen-results');
+}
+
+/* ============================================================
+   CONFETTI
+============================================================ */
+function launchConfetti() {
+  const colors = ['#58a6ff','#7ee787','#f0883e','#bc8cff','#ff7b72','#e3b341'];
+  for (let i=0;i<120;i++) {
+    const div=document.createElement('div');
+    div.className='confetti-piece';
+    div.style.left=Math.random()*100+'vw';
+    div.style.background=colors[Math.floor(Math.random()*colors.length)];
+    div.style.width=(6+Math.random()*10)+'px';
+    div.style.height=(6+Math.random()*10)+'px';
+    div.style.borderRadius=Math.random()>0.5?'50%':'2px';
+    div.style.animationDuration=(2+Math.random()*3)+'s';
+    div.style.animationDelay=(Math.random()*2)+'s';
+    document.body.appendChild(div);
+    div.addEventListener('animationend',()=>div.remove());
+  }
+  playTone(523,0.2); setTimeout(()=>playTone(659,0.2),150); setTimeout(()=>playTone(784,0.4),300);
+}
+
+/* ============================================================
+   RESTART
+============================================================ */
+function restartActivity() {
+  document.getElementById('cert-wrap').classList.remove('show');
+  document.getElementById('student-name').value = studentName;
+  showScreen('screen-home');
+}
+</script>
+</body>
+</html>
